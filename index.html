@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Le FC Nantes n'a pas changé d'entraîneur</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: #fafafa;
+            color: #17212b;
+
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+            padding: 40px 0;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 700;
+        }
+
+        .subtitle {
+            margin-top: 20px;
+            font-size: clamp(1.3rem, 3vw, 2.5rem);
+        }
+
+        .counter {
+            margin-top: 50px;
+        }
+
+        #days {
+            font-size: clamp(7rem, 20vw, 16rem);
+            line-height: 0.9;
+            font-weight: 700;
+            color: #00a63c;
+            letter-spacing: -0.05em;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .days-label {
+            margin-top: 15px;
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 600;
+            color: #00a63c;
+        }
+
+        .units {
+            margin-top: 35px;
+
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: clamp(10px, 4vw, 35px);
+        }
+
+        .unit {
+            min-width: clamp(60px, 16vw, 120px);
+        }
+
+        .unit-value {
+            font-size: clamp(2.2rem, 7vw, 4.5rem);
+            line-height: 1;
+            font-weight: 700;
+            color: #00a63c;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .unit-label {
+            margin-top: 8px;
+            font-size: clamp(0.8rem, 2vw, 1.1rem);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #4b5563;
+        }
+
+        .separator {
+            width: 280px;
+            max-width: 70%;
+            height: 2px;
+            margin: 45px auto 30px;
+            background: #00a63c;
+        }
+
+        .last-change {
+            font-size: 1.2rem;
+            color: #4b5563;
+        }
+
+        #last-change-date {
+            margin-top: 8px;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #00a63c;
+        }
+
+        .update {
+            margin-top: 60px;
+            font-size: 1rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <h1>Le FC Nantes</h1>
+
+        <div class="subtitle">
+            n’a pas changé d’entraîneur depuis
+        </div>
+
+        <div class="counter">
+            <div id="days">0</div>
+            <div class="days-label" id="days-label">jours</div>
+
+            <div class="units">
+                <div class="unit">
+                    <div class="unit-value" id="hours">00</div>
+                    <div class="unit-label">heures</div>
+                </div>
+                <div class="unit">
+                    <div class="unit-value" id="minutes">00</div>
+                    <div class="unit-label">minutes</div>
+                </div>
+                <div class="unit">
+                    <div class="unit-value" id="seconds">00</div>
+                    <div class="unit-label">secondes</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="separator"></div>
+
+        <div class="last-change">
+            Dernier changement :
+        </div>
+
+        <div id="last-change-date"></div>
+
+        <div class="update">
+            Mise à jour en direct, seconde par seconde.
+            Rafraîchissez la page, on ne sait jamais.
+        </div>
+
+    </main>
+
+    <script>
+        // Date du dernier changement d'entraîneur
+        // Source : https://telenantes.com/actu/CliGw_CUTgCzBdaVNo9GvA/fcn-poirier-remplace-der-zakarian/
+        const lastChange = new Date("2026-08-25T13:53:00+02:00");
+
+        const daysEl = document.getElementById("days");
+        const daysLabelEl = document.getElementById("days-label");
+        const hoursEl = document.getElementById("hours");
+        const minutesEl = document.getElementById("minutes");
+        const secondsEl = document.getElementById("seconds");
+
+        const pad = (value) => String(value).padStart(2, "0");
+
+        function updateCounter() {
+            // Écart en secondes depuis le dernier changement
+            let elapsed = Math.max(
+                0,
+                Math.floor((Date.now() - lastChange) / 1000)
+            );
+
+            const days = Math.floor(elapsed / 86400);
+            elapsed -= days * 86400;
+
+            const hours = Math.floor(elapsed / 3600);
+            elapsed -= hours * 3600;
+
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed - minutes * 60;
+
+            daysEl.textContent = days;
+            daysLabelEl.textContent = days > 1 ? "jours" : "jour";
+            hoursEl.textContent = pad(hours);
+            minutesEl.textContent = pad(minutes);
+            secondsEl.textContent = pad(seconds);
+        }
+
+        updateCounter();
+
+        // Une mise à jour 4 fois par seconde : le compteur reste
+        // synchronisé même après une mise en veille de l'onglet
+        setInterval(updateCounter, 250);
+
+        // Affichage de la date
+        document.getElementById("last-change-date").textContent =
+            lastChange.toLocaleDateString("fr-FR", {
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+    </script>
+
+</body>
+</html>
